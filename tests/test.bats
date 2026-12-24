@@ -97,6 +97,13 @@ teardown() {
   run ddev restart -y
   assert_success
   health_checks
+
+  # Installed Node.js versions have to survive a restart
+  run ddev restart -y
+  assert_success
+  run ddev nvm current
+  assert_success
+  assert_output --partial "v10"
 }
 
 # bats test_tags=release
