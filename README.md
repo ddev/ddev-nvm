@@ -51,7 +51,7 @@ After installation, make sure to commit the `.ddev` directory to version control
 ddev add-on remove nvm
 ddev restart
 # Optionally remove cached nvm data
-ddev exec 'rm -rf /mnt/ddev-global-cache/nvm_dir/$HOSTNAME'
+ddev exec 'rm -rf /mnt/ddev-project-cache/nvm_dir /mnt/ddev-global-cache/nvm_dir/$HOSTNAME'
 ```
 
 After uninstallation, make sure to commit the `.ddev` directory to version control.

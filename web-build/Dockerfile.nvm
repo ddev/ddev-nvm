@@ -23,15 +23,22 @@ tar -C "${TMP_NVM_DIR}" -czf /usr/local/nvm.tar.gz . && rm -rf "${TMP_NVM_DIR}"
 # Add runtime initialization to bashrc
 cat >> /tmp/nvm_script.sh <<'NVM_SCRIPT'
 
-# Initialize nvm from the global cache for the current $DDEV_USER
+# Initialize nvm from the cache for the current $DDEV_USER
 if [ "$(id -u):$(id -g)" = "${DDEV_UID}:${DDEV_GID}" ]; then
-  if [ ! -f "/mnt/ddev-global-cache/nvm_dir/${HOSTNAME}/nvm.sh" ]; then
-    mkdir -p "/mnt/ddev-global-cache/nvm_dir/${HOSTNAME}"
-    tar -C "/mnt/ddev-global-cache/nvm_dir/${HOSTNAME}" -xzf /usr/local/nvm.tar.gz
+  # Only the project cache survives a restart in DDEV v1.25.6+, older versions do not have it
+  if [ -d /mnt/ddev-project-cache ]; then
+    DDEV_NVM_DIR=/mnt/ddev-project-cache/nvm_dir
+  else
+    DDEV_NVM_DIR="/mnt/ddev-global-cache/nvm_dir/${HOSTNAME}"
   fi
-  if [ "$(readlink -f "$HOME/.nvm")" != "/mnt/ddev-global-cache/nvm_dir/${HOSTNAME}" ]; then
-    ln -sfn /mnt/ddev-global-cache/nvm_dir/${HOSTNAME} "$HOME/.nvm"
+  if [ ! -f "${DDEV_NVM_DIR}/nvm.sh" ]; then
+    mkdir -p "${DDEV_NVM_DIR}"
+    tar -C "${DDEV_NVM_DIR}" -xzf /usr/local/nvm.tar.gz
   fi
+  if [ "$(readlink -f "$HOME/.nvm")" != "${DDEV_NVM_DIR}" ]; then
+    ln -sfn "${DDEV_NVM_DIR}" "$HOME/.nvm"
+  fi
+  unset DDEV_NVM_DIR
   if ! command -v nvm >/dev/null 2>&1; then
     export NVM_DIR="$HOME/.nvm"
     [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
